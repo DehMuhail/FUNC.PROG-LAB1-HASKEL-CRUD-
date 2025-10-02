@@ -5,10 +5,12 @@ module Repo.CompetitionEntryRepo
   , insertOne
   , updateOne
   , deleteById
+  , fetchAllView
   ) where
 
 import Database.MySQL.Simple
 import Domain.CompetitionEntry (CompetitionEntryRow)
+import Domain.CompetitionEntryView (CompetitionEntryViewRow)
 import Data.Int (Int64)
 
 fetchAll :: Connection -> IO [CompetitionEntryRow]
@@ -16,6 +18,16 @@ fetchAll conn =
   query_ conn
     "SELECT entry_id, competition_id, person_id, role_in, result_text \
     \FROM competition_entries ORDER BY competition_id, entry_id"
+
+fetchAllView :: Connection -> IO [CompetitionEntryViewRow]
+fetchAllView conn =
+  query_ conn
+    "SELECT e.entry_id, c.title, CONCAT(p.first_name,' ',p.last_name) AS person_full, \
+    \       e.role_in, e.result_text \
+    \FROM competition_entries e \
+    \JOIN competitions c ON e.competition_id = c.competition_id \
+    \JOIN persons      p ON e.person_id      = p.person_id \
+    \ORDER BY c.event_date, c.title, e.entry_id"
 
 fetchById :: Connection -> Int -> IO (Maybe CompetitionEntryRow)
 fetchById conn eid = do

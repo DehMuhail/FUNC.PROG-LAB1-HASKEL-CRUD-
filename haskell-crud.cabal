@@ -41,6 +41,11 @@ executable haskell-crud
     Repo.SectionScheduleRepo
     Repo.SectionMemberShipRepo     
     Repo.CompetitionEntryRepo
+    Domain.CompetitionEntryView
+    Domain.SectionMemberShipView
+    Domain.SectionScheduleView
+    Domain.CompetitionView
+
 
   build-depends:
     base ^>=4.18.3.0,

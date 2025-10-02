@@ -7,7 +7,7 @@ import Database.MySQL.Simple (Connection)
 import qualified Repo.SectionMemberShipRepo as R
 import qualified Repo.PersonRepo as RP
 import qualified Repo.SectionRepo as RS
-import Domain.SectionMemberShip (SectionMemberShipRow)
+import Domain.SectionMemberShipView (SectionMemberShipViewRow)
 import Core.Validation
   ( hr
   , repeatUntil
@@ -18,18 +18,18 @@ import Core.Validation
 import Control.Exception (try, SomeException, displayException)
 import Data.Int (Int64)
 
-printRow :: SectionMemberShipRow -> IO ()
-printRow (mid, pid, sid, st) =
-  putStrLn $ show mid ++ " | person_id=" ++ show pid
-         ++ " | section_id=" ++ show sid ++ " | status=" ++ st
+printViewRow :: SectionMemberShipViewRow -> IO ()
+printViewRow (mid, personFull, sectionName, st) =
+  putStrLn $ show mid ++ " | person=" ++ personFull
+         ++ " | section=" ++ sectionName ++ " | status=" ++ st
 
 list :: Connection -> IO ()
 list conn = do
-  rows <- R.fetchAll conn
+  rows <- R.fetchAllView conn
   putStrLn ""
-  putStrLn "membership_id | person_id | section_id | status"
+  putStrLn "membership_id | person | section | status"
   hr
-  if null rows then putStrLn "(empty)" else mapM_ printRow rows
+  if null rows then putStrLn "(empty)" else mapM_ printViewRow rows
 
 listPersonsHint :: Connection -> IO ()
 listPersonsHint conn = do
@@ -91,9 +91,7 @@ del conn = do
   mrow <- R.fetchById conn mid
   case mrow of
     Nothing -> putStrLn "⚠️  No membership with such ID."
-    Just row -> do
-      putStrLn "About to delete:"
-      printRow row
+    Just _ -> do
       putStrLn "Type YES to confirm deletion. Any other input = cancel."
       putStr "> "
       ok <- getLine

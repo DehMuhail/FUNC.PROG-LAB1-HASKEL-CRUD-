@@ -7,9 +7,7 @@ import Database.MySQL.Simple (Connection)
 import qualified Repo.SectionScheduleRepo as R
 import qualified Repo.SectionRepo as RSec
 import qualified Repo.VenueRepo as RV
-import Domain.SectionSchedule (SectionScheduleRow)
-import Domain.Section (SectionRow)
-import Domain.Venue (VenueRow)
+import Domain.SectionScheduleView (SectionScheduleViewRow)
 import Core.Validation
   ( hr
   , repeatUntil
@@ -20,20 +18,19 @@ import Core.Validation
 
 import Control.Exception (try, SomeException, displayException)
 import Data.Int (Int64)
-import Data.Time.LocalTime (TimeOfDay)
 
-printRow :: SectionScheduleRow -> IO ()
-printRow (sid, secId, venId, dow, st, en) =
-  putStrLn $ show sid ++ " | section_id=" ++ show secId ++ " | venue_id=" ++ show venId
+printViewRow :: SectionScheduleViewRow -> IO ()
+printViewRow (sid, secName, venName, dow, st, en) =
+  putStrLn $ show sid ++ " | section=" ++ secName ++ " | venue=" ++ venName
          ++ " | " ++ dow ++ " | " ++ show st ++ " - " ++ show en
 
 list :: Connection -> IO ()
 list conn = do
-  rows <- R.fetchAll conn
+  rows <- R.fetchAllView conn
   putStrLn ""
-  putStrLn "session_id | section_id | venue_id | DOW | start_time - end_time"
+  putStrLn "session_id | section | venue | DOW | start_time - end_time"
   hr
-  if null rows then putStrLn "(empty)" else mapM_ printRow rows
+  if null rows then putStrLn "(empty)" else mapM_ printViewRow rows
 
 listSectionsHint :: Connection -> IO ()
 listSectionsHint conn = do
@@ -100,9 +97,7 @@ del conn = do
   mrow <- R.fetchById conn sessionId
   case mrow of
     Nothing -> putStrLn "⚠️  No session with such ID."
-    Just row -> do
-      putStrLn "About to delete:"
-      printRow row
+    Just _ -> do
       putStrLn "Type YES to confirm deletion. Any other input = cancel."
       putStr "> "
       ok <- getLine

@@ -5,52 +5,56 @@ module CLI.CompetitionCLI
 
 import Database.MySQL.Simple (Connection)
 import qualified Repo.CompetitionRepo as R
-import qualified Repo.VenueRepo as RV
-import Domain.Competition (CompetitionRow)
+import qualified Repo.VenueRepo       as RV
+import Domain.CompetitionView (CompetitionViewRow)
 import Core.Validation
   ( hr
   , repeatUntil
-  , readIntPositive
   , validateTextLen
   , validateOptionalTextLen
   , validateDateYYYYMMDD
+  , readIntPositive
   )
 
 import Control.Exception (try, SomeException, displayException)
 import Data.Int (Int64)
+import Data.Time (Day)
 
-printRow :: CompetitionRow -> IO ()
-printRow (cid, title, date, vid, mdesc) =
-  putStrLn $ show cid ++ " | " ++ title ++ " | " ++ show date
-           ++ " | venue_id=" ++ show vid ++ " | " ++ maybe "" id mdesc
+-- ===== Pretty list via VIEW =====
+printViewRow :: CompetitionViewRow -> IO ()
+printViewRow (cid, title, d, venueName, mdesc) =
+  putStrLn $ show cid ++ " | " ++ title ++ " | " ++ show d
+         ++ " | venue=" ++ venueName ++ " | " ++ maybe "" id mdesc
 
 list :: Connection -> IO ()
 list conn = do
-  rows <- R.fetchAll conn
+  rows <- R.fetchAllView conn
   putStrLn ""
-  putStrLn "competition_id | title | event_date | venue_id | description"
+  putStrLn "competition_id | title | event_date | venue | description"
   hr
-  if null rows then putStrLn "(empty)" else mapM_ printRow rows
+  if null rows then putStrLn "(empty)" else mapM_ printViewRow rows
 
+-- ===== Hints =====
 listVenuesHint :: Connection -> IO ()
 listVenuesHint conn = do
   vs <- RV.fetchAll conn
   putStrLn "Available venues (id | name):"
   hr
-  mapM_ (\(vid, name, _loc) -> putStrLn (show vid ++ " | " ++ name)) vs
+  mapM_ (\(i,n,_loc) -> putStrLn (show i ++ " | " ++ n)) vs
   hr
 
+-- ===== CRUD =====
 add :: Connection -> IO ()
 add conn = do
   putStrLn ""
   putStrLn "=== ADD COMPETITION ==="
   title <- repeatUntil "Enter title (1–200):" (validateTextLen 200)
-  date  <- repeatUntil "Enter event_date (YYYY-MM-DD):" validateDateYYYYMMDD
+  eventDate <- repeatUntil "Enter event_date (YYYY-MM-DD):" validateDateYYYYMMDD
   listVenuesHint conn
-  vid   <- repeatUntil "Enter venue_id (positive integer):" readIntPositive
+  venueId <- repeatUntil "Enter venue_id (positive integer):" readIntPositive
   mdesc <- repeatUntil "Enter description (optional, up to 500; empty to skip):"
                        (validateOptionalTextLen 500)
-  eres <- try (R.insertOne conn title date vid mdesc) :: IO (Either SomeException Int64)
+  eres <- try (R.insertOne conn title eventDate venueId mdesc) :: IO (Either SomeException Int64)
   case eres of
     Right n -> putStrLn $ "✅ Rows added: " ++ show n
     Left  e -> putStrLn $ "⛔ Insert failed: " ++ displayException e
@@ -58,23 +62,28 @@ add conn = do
 upd :: Connection -> IO ()
 upd conn = do
   putStrLn ""
-  putStrLn "=== UPDATE COMPETITION (title, date, venue_id, description) ==="
+  putStrLn "=== UPDATE COMPETITION ==="
   cid <- repeatUntil "Enter competition_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn cid
   case mrow of
     Nothing -> putStrLn "⚠️  No competition with such ID."
-    Just (_cid, oldTitle, oldDate, oldVid, oldDesc) -> do
-      putStrLn $ "Current: title=" ++ oldTitle
-      putStrLn $ "         date="  ++ show oldDate
-      putStrLn $ "         venue_id=" ++ show oldVid
-      putStrLn $ "         description=" ++ maybe "" id oldDesc
-      title <- repeatUntil ("New title (was: " ++ oldTitle ++ ", 1–200):") (validateTextLen 200)
-      date  <- repeatUntil ("New date (YYYY-MM-DD, was: " ++ show oldDate ++ "):") validateDateYYYYMMDD
+    Just (_cid, oldTitle, oldDate, oldVenueId, oldDesc) -> do
+      putStrLn $ "Current:"
+      putStrLn $ "  title      = " ++ oldTitle
+      putStrLn $ "  event_date = " ++ show oldDate
+      putStrLn $ "  venue_id   = " ++ show oldVenueId
+      putStrLn $ "  description= " ++ maybe "" id oldDesc
+      title <- repeatUntil ("New title (was: " ++ oldTitle ++ ", 1–200):")
+                           (validateTextLen 200)
+      eventDate <- repeatUntil ("New event_date (was: " ++ show oldDate ++ ", YYYY-MM-DD):")
+                               validateDateYYYYMMDD
       listVenuesHint conn
-      vid   <- repeatUntil ("New venue_id (was: " ++ show oldVid ++ "):") readIntPositive
-      mdesc <- repeatUntil ("New description (optional, up to 500; was shown above):")
+      venueId <- repeatUntil ("New venue_id (was: " ++ show oldVenueId ++ "):")
+                             readIntPositive
+      mdesc <- repeatUntil "New description (optional, up to 500; empty to skip):"
                            (validateOptionalTextLen 500)
-      eres <- try (R.updateOne conn cid title date vid mdesc) :: IO (Either SomeException Int64)
+      eres <- try (R.updateOne conn cid title eventDate venueId mdesc)
+                :: IO (Either SomeException Int64)
       case eres of
         Right n -> putStrLn $ "✅ Rows updated: " ++ show n
         Left  e -> putStrLn $ "⛔ Update failed: " ++ displayException e
@@ -86,10 +95,12 @@ del conn = do
   cid <- repeatUntil "Enter competition_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn cid
   case mrow of
-    Nothing    -> putStrLn "⚠️  No competition with such ID."
-    Just row -> do
+    Nothing -> putStrLn "⚠️  No competition with such ID."
+    Just (_cid, title, d, venueId, mdesc) -> do
       putStrLn "About to delete:"
-      printRow row
+      putStrLn $ "  id=" ++ show cid ++ " | title=" ++ title
+              ++ " | date=" ++ show d ++ " | venue_id=" ++ show venueId
+              ++ " | desc=" ++ maybe "" id mdesc
       putStrLn "Type YES to confirm deletion. Any other input = cancel."
       putStr "> "
       ok <- getLine
@@ -101,6 +112,7 @@ del conn = do
             Left  e -> putStrLn $ "⛔ Delete failed: " ++ displayException e
         else putStrLn "Cancelled."
 
+-- ===== Menu =====
 competitionsScreen :: Connection -> IO ()
 competitionsScreen conn = loop
   where

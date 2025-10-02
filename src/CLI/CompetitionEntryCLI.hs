@@ -8,8 +8,7 @@ import qualified Repo.CompetitionEntryRepo as R
 import qualified Repo.CompetitionRepo as RC
 import qualified Repo.PersonRepo as RP
 import Domain.CompetitionEntry (CompetitionEntryRow)
-import Domain.Competition (CompetitionRow)
-import Domain.Person (PersonRow)
+import Domain.CompetitionEntryView (CompetitionEntryViewRow)
 import Core.Validation
   ( hr
   , repeatUntil
@@ -21,20 +20,22 @@ import Core.Validation
 import Control.Exception (try, SomeException, displayException)
 import Data.Int (Int64)
 
-printRow :: CompetitionEntryRow -> IO ()
-printRow (eid, cid, pid, roleIn, mres) =
-  putStrLn $ show eid ++ " | competition_id=" ++ show cid
-         ++ " | person_id=" ++ show pid ++ " | role=" ++ roleIn
+printViewRow :: CompetitionEntryViewRow -> IO ()
+printViewRow (eid, ctitle, personFull, roleIn, mres) =
+  putStrLn $ show eid ++ " | competition=" ++ ctitle
+         ++ " | person=" ++ personFull
+         ++ " | role=" ++ roleIn
          ++ " | result=" ++ maybe "" id mres
 
 list :: Connection -> IO ()
 list conn = do
-  rows <- R.fetchAll conn
+  rows <- R.fetchAllView conn
   putStrLn ""
-  putStrLn "entry_id | competition_id | person_id | role | result"
+  putStrLn "entry_id | competition | person | role | result"
   hr
-  if null rows then putStrLn "(empty)" else mapM_ printRow rows
+  if null rows then putStrLn "(empty)" else mapM_ printViewRow rows
 
+-- остальной CRUD без изменений
 listCompetitionsHint :: Connection -> IO ()
 listCompetitionsHint conn = do
   cs <- RC.fetchAll conn
@@ -100,9 +101,7 @@ del conn = do
   mrow <- R.fetchById conn eid
   case mrow of
     Nothing -> putStrLn "⚠️  No entry with such ID."
-    Just row -> do
-      putStrLn "About to delete:"
-      printRow row
+    Just _ -> do
       putStrLn "Type YES to confirm deletion. Any other input = cancel."
       putStr "> "
       ok <- getLine
