@@ -13,13 +13,23 @@ common warnings
     ghc-options: -Wall
 
 executable haskell-crud
-    import:           warnings
-    main-is:          Main.hs
-    hs-source-dirs:   app
-    build-depends:
-        base ^>=4.18.3.0,
-        mysql-simple >=0.4.9,
-        bytestring,
-        text,
-        process
-    default-language: Haskell2010
+  import:           warnings
+  main-is:          Main.hs
+  hs-source-dirs:   app, src
+  other-modules:
+    CLI.Menu
+    CLI.PersonCLI
+    CLI.SectionCLI
+    Core.DB
+    Core.Validation
+    Domain.Person
+    Domain.Section
+    Repo.PersonRepo
+    Repo.SectionRepo
+  build-depends:
+    base ^>=4.18.3.0,
+    mysql-simple >=0.4.9,
+    bytestring,
+    text,
+    process
+  default-language: Haskell2010
