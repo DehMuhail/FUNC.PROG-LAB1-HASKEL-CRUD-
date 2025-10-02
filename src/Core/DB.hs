@@ -34,7 +34,7 @@ mkConnectInfo host = defaultConnectInfo
   }
 
 withConnected :: (Connection -> IO a) -> IO a
-withConnected action = go 1
+withConnected action = go (1 :: Int) 
   where
     go n = do
       host <- getWindowsHostFromResolv

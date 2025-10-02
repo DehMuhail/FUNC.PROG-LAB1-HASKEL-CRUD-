@@ -20,16 +20,33 @@ executable haskell-crud
     CLI.Menu
     CLI.PersonCLI
     CLI.SectionCLI
+    CLI.VenueCLI
+    CLI.CompetitionCLI
+    CLI.SectionScheduleCLI
+    CLI.SectionMemberShipCLI       
+    CLI.CompetitionEntryCLI
     Core.DB
     Core.Validation
     Domain.Person
     Domain.Section
+    Domain.Venue
+    Domain.Competition
+    Domain.SectionSchedule
+    Domain.SectionMemberShip       
+    Domain.CompetitionEntry
     Repo.PersonRepo
     Repo.SectionRepo
+    Repo.VenueRepo
+    Repo.CompetitionRepo
+    Repo.SectionScheduleRepo
+    Repo.SectionMemberShipRepo     
+    Repo.CompetitionEntryRepo
+
   build-depends:
     base ^>=4.18.3.0,
     mysql-simple >=0.4.9,
     bytestring,
     text,
-    process
-  default-language: Haskell2010
+    process,
+    time
+  default-language: Haskell2010 
