@@ -1,0 +1,28 @@
+# VS Code / IDE
+.vs/
+*.code-workspace
+
+# Cabal / Stack build artifacts
+dist/
+dist-newstyle/
+.cabal-sandbox/
+cabal.sandbox.config
+
+# GHC build output
+*.hi
+*.o
+*.dyn_hi
+*.dyn_o
+
+# Binaries
+*.exe
+*.out
+*.a
+*.so
+*.dll
+
+# Stack-specific
+.stack-work/
+
+# SQLite / локальные базы
+*.sqlite
