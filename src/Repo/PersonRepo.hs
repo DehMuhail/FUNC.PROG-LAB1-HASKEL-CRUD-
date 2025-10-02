@@ -9,7 +9,7 @@ module Repo.PersonRepo
 
 import Database.MySQL.Simple
 import Domain.Person (PersonRow)
-import Data.Int (Int64)         -- ← ДОБАВИЛИ
+import Data.Int (Int64)       
 
 fetchAll :: Connection -> IO [PersonRow]
 fetchAll conn =
@@ -25,7 +25,7 @@ fetchById conn pid = do
     []    -> Nothing
     (x:_) -> Just x
 
--- ВОЗВРАЩАЕМ Int64, как делает execute
+
 insertOne :: Connection -> String -> String -> String -> IO Int64
 insertOne conn role f l =
   execute conn

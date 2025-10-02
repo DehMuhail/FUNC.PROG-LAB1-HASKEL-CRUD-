@@ -46,7 +46,7 @@ readIntPositive s =
     Nothing  -> Left "Integer is required."
     Just v   -> if v > 0 then Right v else Left "Must be a positive integer."
 
--- ------- persons-specific (kept) -------
+
 validateRole :: String -> Either String String
 validateRole s0 =
   let s = map toLower (trim s0)
@@ -74,7 +74,7 @@ printInputRules = do
   putStrLn "   • Examples: Role=student, First name=John, Last name=Smith"
   putStrLn ""
 
--- ------- generic text/date/time/enums -------
+
 validateTextLen :: Int -> String -> Either String String
 validateTextLen maxLen s
   | null s             = Left "Value must not be empty."
@@ -87,21 +87,21 @@ validateOptionalTextLen maxLen s
   | length s > maxLen  = Left $ "Too long (max " ++ show maxLen ++ " characters)."
   | otherwise          = Right (Just s)
 
--- Date YYYY-MM-DD
+
 validateDateYYYYMMDD :: String -> Either String Day
 validateDateYYYYMMDD s =
   case parseTimeM True defaultTimeLocale "%F" s of
     Just d  -> Right d
     Nothing -> Left "Invalid date, expected format YYYY-MM-DD."
 
--- Time HH:MM:SS
+
 validateTimeHHMMSS :: String -> Either String TimeOfDay
 validateTimeHHMMSS s =
   case parseTimeM True defaultTimeLocale "%T" s of
     Just t  -> Right t
     Nothing -> Left "Invalid time, expected HH:MM:SS."
 
--- DOW enum: MO TU WE TH FR SA SU
+
 validateDow :: String -> Either String String
 validateDow s0 =
   let s = map toUpperAscii (trim s0)
@@ -110,7 +110,7 @@ validateDow s0 =
   where
     toUpperAscii c = if 'a' <= c && c <= 'z' then toEnum (fromEnum c - 32) else c
 
--- status enum: active | inactive
+
 validateStatusActiveInactive :: String -> Either String String
 validateStatusActiveInactive s0 =
   let s = map toLower (trim s0)
@@ -118,7 +118,7 @@ validateStatusActiveInactive s0 =
        then Right s
        else Left "Allowed status: active, inactive."
 
--- role_in enum: athlete | coach | judge
+
 validateRoleIn :: String -> Either String String
 validateRoleIn s0 =
   let s = map toLower (trim s0)

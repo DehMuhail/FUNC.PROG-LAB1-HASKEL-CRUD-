@@ -6,14 +6,14 @@ module CLI.Menu
 import Database.MySQL.Simple (Connection)
 import Core.Validation (hr)
 
--- Screens
+
 import CLI.PersonCLI            (personsScreen)
 import CLI.SectionCLI           (sectionsScreen)
 import CLI.VenueCLI             (venuesScreen)
 import CLI.CompetitionCLI       (competitionsScreen)
 import CLI.SectionScheduleCLI   (sectionScheduleScreen)
 
--- ВАЖНО: ты переименовал Membership → MemberShip, а entries — отдельный экран
+
 import CLI.SectionMemberShipCLI (sectionMemberShipScreen)
 import CLI.CompetitionEntryCLI  (competitionEntriesScreen)
 

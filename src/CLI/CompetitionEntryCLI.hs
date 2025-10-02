@@ -35,7 +35,7 @@ list conn = do
   hr
   if null rows then putStrLn "(empty)" else mapM_ printViewRow rows
 
--- остальной CRUD без изменений
+
 listCompetitionsHint :: Connection -> IO ()
 listCompetitionsHint conn = do
   cs <- RC.fetchAll conn
