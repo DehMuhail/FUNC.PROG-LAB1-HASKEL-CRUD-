@@ -38,13 +38,13 @@ withConnected action = go (1 :: Int)
   where
     go n = do
       host <- getWindowsHostFromResolv
-      putStrLn $ "ℹ️ Windows host detected: " ++ host ++ ", attempt #" ++ show n
+      putStrLn $ "ℹWindows host detected: " ++ host ++ ", attempt #" ++ show n
       let ci = mkConnectInfo host
       eres <- try (connect ci) :: IO (Either SomeException Connection)
       case eres of
         Right c -> action c >>= \r -> close c >> pure r
         Left  e -> do
-          putStrLn "❌ Connection failed."
+          putStrLn "Connection failed."
           putStrLn $ "Reason: " <> show e
           printConnHints
           putStrLn "⏳ Retrying in 3 seconds…"
@@ -53,8 +53,4 @@ withConnected action = go (1 :: Int)
 
 printConnHints :: IO ()
 printConnHints = do
-  putStrLn "💡 Connection hints:"
-  putStrLn "   1) Is MySQL listening on 0.0.0.0:3306 on Windows?"
-  putStrLn "   2) Does Windows Firewall allow inbound TCP 3306?"
-  putStrLn "   3) Does user 'appuser1' have host='%' (or WSL subnet) in MySQL?"
-  putStrLn "   4) Check current Windows IP in /etc/resolv.conf (WSL)."
+  putStrLn "Connection hints:"

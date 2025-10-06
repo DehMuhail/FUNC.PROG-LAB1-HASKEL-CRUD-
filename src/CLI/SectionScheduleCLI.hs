@@ -61,8 +61,8 @@ add conn = do
   en    <- repeatUntil "Enter end_time (HH:MM:SS):"   validateTimeHHMMSS
   eres <- try (R.insertOne conn secId venId dow st en) :: IO (Either SomeException Int64)
   case eres of
-    Right n -> putStrLn $ "✅ Rows added: " ++ show n
-    Left  e -> putStrLn $ "⛔ Insert failed: " ++ displayException e
+    Right n -> putStrLn $ "Rows added: " ++ show n
+    Left  e -> putStrLn $ "Insert failed: " ++ displayException e
 
 upd :: Connection -> IO ()
 upd conn = do
@@ -71,7 +71,7 @@ upd conn = do
   sessionId <- repeatUntil "Enter session_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn sessionId
   case mrow of
-    Nothing -> putStrLn "⚠️  No session with such ID."
+    Nothing -> putStrLn "No session with such ID."
     Just (_sid, oldSec, oldVen, oldDow, oldSt, oldEn) -> do
       putStrLn $ "Current: section_id=" ++ show oldSec
       putStrLn $ "         venue_id="   ++ show oldVen
@@ -86,8 +86,8 @@ upd conn = do
       en    <- repeatUntil ("New end_time   (was " ++ show oldEn ++ "):") validateTimeHHMMSS
       eres <- try (R.updateOne conn sessionId secId venId dow st en) :: IO (Either SomeException Int64)
       case eres of
-        Right n -> putStrLn $ "✅ Rows updated: " ++ show n
-        Left  e -> putStrLn $ "⛔ Update failed: " ++ displayException e
+        Right n -> putStrLn $ "Rows updated: " ++ show n
+        Left  e -> putStrLn $ "Update failed: " ++ displayException e
 
 del :: Connection -> IO ()
 del conn = do
@@ -96,7 +96,7 @@ del conn = do
   sessionId <- repeatUntil "Enter session_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn sessionId
   case mrow of
-    Nothing -> putStrLn "⚠️  No session with such ID."
+    Nothing -> putStrLn "No session with such ID."
     Just _ -> do
       putStrLn "Type YES to confirm deletion. Any other input = cancel."
       putStr "> "
@@ -105,8 +105,8 @@ del conn = do
         then do
           eres <- try (R.deleteById conn sessionId) :: IO (Either SomeException Int64)
           case eres of
-            Right n -> putStrLn $ "✅ Rows deleted: " ++ show n
-            Left  e -> putStrLn $ "⛔ Delete failed: " ++ displayException e
+            Right n -> putStrLn $ "Rows deleted: " ++ show n
+            Left  e -> putStrLn $ "Delete failed: " ++ displayException e
         else putStrLn "Cancelled."
 
 sectionScheduleScreen :: Connection -> IO ()

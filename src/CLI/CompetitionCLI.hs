@@ -18,9 +18,7 @@ import Core.Validation
 
 import Control.Exception (try, SomeException, displayException)
 import Data.Int (Int64)
-import Data.Time (Day)
 
--- ===== Pretty list via VIEW =====
 printViewRow :: CompetitionViewRow -> IO ()
 printViewRow (cid, title, d, venueName, mdesc) =
   putStrLn $ show cid ++ " | " ++ title ++ " | " ++ show d
@@ -34,7 +32,7 @@ list conn = do
   hr
   if null rows then putStrLn "(empty)" else mapM_ printViewRow rows
 
--- ===== Hints =====
+
 listVenuesHint :: Connection -> IO ()
 listVenuesHint conn = do
   vs <- RV.fetchAll conn
@@ -43,7 +41,7 @@ listVenuesHint conn = do
   mapM_ (\(i,n,_loc) -> putStrLn (show i ++ " | " ++ n)) vs
   hr
 
--- ===== CRUD =====
+
 add :: Connection -> IO ()
 add conn = do
   putStrLn ""
@@ -56,8 +54,8 @@ add conn = do
                        (validateOptionalTextLen 500)
   eres <- try (R.insertOne conn title eventDate venueId mdesc) :: IO (Either SomeException Int64)
   case eres of
-    Right n -> putStrLn $ "✅ Rows added: " ++ show n
-    Left  e -> putStrLn $ "⛔ Insert failed: " ++ displayException e
+    Right n -> putStrLn $ "Rows added: " ++ show n
+    Left  e -> putStrLn $ "Insert failed: " ++ displayException e
 
 upd :: Connection -> IO ()
 upd conn = do
@@ -66,7 +64,7 @@ upd conn = do
   cid <- repeatUntil "Enter competition_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn cid
   case mrow of
-    Nothing -> putStrLn "⚠️  No competition with such ID."
+    Nothing -> putStrLn "No competition with such ID."
     Just (_cid, oldTitle, oldDate, oldVenueId, oldDesc) -> do
       putStrLn $ "Current:"
       putStrLn $ "  title      = " ++ oldTitle
@@ -85,8 +83,8 @@ upd conn = do
       eres <- try (R.updateOne conn cid title eventDate venueId mdesc)
                 :: IO (Either SomeException Int64)
       case eres of
-        Right n -> putStrLn $ "✅ Rows updated: " ++ show n
-        Left  e -> putStrLn $ "⛔ Update failed: " ++ displayException e
+        Right n -> putStrLn $ "Rows updated: " ++ show n
+        Left  e -> putStrLn $ "Update failed: " ++ displayException e
 
 del :: Connection -> IO ()
 del conn = do
@@ -95,7 +93,7 @@ del conn = do
   cid <- repeatUntil "Enter competition_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn cid
   case mrow of
-    Nothing -> putStrLn "⚠️  No competition with such ID."
+    Nothing -> putStrLn "No competition with such ID."
     Just (_cid, title, d, venueId, mdesc) -> do
       putStrLn "About to delete:"
       putStrLn $ "  id=" ++ show cid ++ " | title=" ++ title
@@ -108,11 +106,11 @@ del conn = do
         then do
           eres <- try (R.deleteById conn cid) :: IO (Either SomeException Int64)
           case eres of
-            Right n -> putStrLn $ "✅ Rows deleted: " ++ show n
-            Left  e -> putStrLn $ "⛔ Delete failed: " ++ displayException e
+            Right n -> putStrLn $ "Rows deleted: " ++ show n
+            Left  e -> putStrLn $ "Delete failed: " ++ displayException e
         else putStrLn "Cancelled."
 
--- ===== Menu =====
+
 competitionsScreen :: Connection -> IO ()
 competitionsScreen conn = loop
   where

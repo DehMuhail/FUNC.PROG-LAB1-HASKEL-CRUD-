@@ -36,8 +36,8 @@ add conn = do
   loc  <- repeatUntil "Enter location (1–200):" (validateTextLen 200)
   eres <- try (R.insertOne conn name loc) :: IO (Either SomeException Int64)
   case eres of
-    Right n -> putStrLn $ "✅ Rows added: " ++ show n
-    Left  e -> putStrLn $ "⛔ Insert failed: " ++ displayException e
+    Right n -> putStrLn $ "Rows added: " ++ show n
+    Left  e -> putStrLn $ "Insert failed: " ++ displayException e
 
 upd :: Connection -> IO ()
 upd conn = do
@@ -46,15 +46,15 @@ upd conn = do
   vid <- repeatUntil "Enter venue_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn vid
   case mrow of
-    Nothing -> putStrLn "⚠️  No venue with such ID."
+    Nothing -> putStrLn "No venue with such ID."
     Just (_vid, oldName, oldLoc) -> do
       putStrLn $ "Current: name=" ++ oldName ++ ", location=" ++ oldLoc
       name <- repeatUntil ("New name (was: " ++ oldName ++ ", 1–120):") (validateTextLen 120)
       loc  <- repeatUntil ("New location (was: " ++ oldLoc ++ ", 1–200):") (validateTextLen 200)
       eres <- try (R.updateOne conn vid name loc) :: IO (Either SomeException Int64)
       case eres of
-        Right n -> putStrLn $ "✅ Rows updated: " ++ show n
-        Left  e -> putStrLn $ "⛔ Update failed: " ++ displayException e
+        Right n -> putStrLn $ "Rows updated: " ++ show n
+        Left  e -> putStrLn $ "Update failed: " ++ displayException e
 
 del :: Connection -> IO ()
 del conn = do
@@ -63,7 +63,7 @@ del conn = do
   vid <- repeatUntil "Enter venue_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn vid
   case mrow of
-    Nothing    -> putStrLn "⚠️  No venue with such ID."
+    Nothing    -> putStrLn "No venue with such ID."
     Just row -> do
       putStrLn "About to delete:"
       printRow row
@@ -74,8 +74,8 @@ del conn = do
         then do
           eres <- try (R.deleteById conn vid) :: IO (Either SomeException Int64)
           case eres of
-            Right n -> putStrLn $ "✅ Rows deleted: " ++ show n
-            Left  e -> putStrLn $ "⛔ Delete failed: " ++ displayException e
+            Right n -> putStrLn $ "Rows deleted: " ++ show n
+            Left  e -> putStrLn $ "Delete failed: " ++ displayException e
         else putStrLn "Cancelled."
 
 venuesScreen :: Connection -> IO ()

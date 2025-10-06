@@ -30,7 +30,7 @@ add conn = do
   f <- repeatUntil "Enter first name (latin, 1–40):" validateName
   l <- repeatUntil "Enter last name  (latin, 1–40):" validateName
   n <- R.insertOne conn r f l
-  putStrLn $ "✅ Rows added: " ++ show n
+  putStrLn $ "Rows added: " ++ show n
 
 upd :: Connection -> IO ()
 upd conn = do
@@ -40,7 +40,7 @@ upd conn = do
            \s -> maybe (Left "ID must be an integer.") Right (readInt s)
   mrow <- R.fetchById conn pid
   case mrow of
-    Nothing -> putStrLn "⚠️  No record found with such ID."
+    Nothing -> putStrLn "No record found with such ID."
     Just row@(_pid, _r, oldF, oldL) -> do
       putStrLn "Current record:"
       printRow row
@@ -50,7 +50,7 @@ upd conn = do
       f <- repeatUntil ("New first name (was: " ++ oldF ++ "):") validateName
       l <- repeatUntil ("New last name  (was: " ++ oldL ++ "):") validateName
       n <- R.updateNames conn pid f l
-      putStrLn $ "✅ Rows updated: " ++ show n
+      putStrLn $ "Rows updated: " ++ show n
 
 del :: Connection -> IO ()
 del conn = do
@@ -60,7 +60,7 @@ del conn = do
            \s -> maybe (Left "ID must be an integer.") Right (readInt s)
   mrow <- R.fetchById conn pid
   case mrow of
-    Nothing -> putStrLn "⚠️  No record found with such ID."
+    Nothing -> putStrLn "No record found with such ID."
     Just row -> do
       putStrLn "To delete:"
       printRow row
@@ -70,7 +70,7 @@ del conn = do
       if ok == "YES"
         then do
           n <- R.deleteById conn pid
-          putStrLn $ "✅ Rows deleted: " ++ show n
+          putStrLn $ "Rows deleted: " ++ show n
         else putStrLn "Cancelled."
 
 personsScreen :: Connection -> IO ()

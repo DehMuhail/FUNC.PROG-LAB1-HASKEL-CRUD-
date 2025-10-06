@@ -34,7 +34,7 @@ repeatUntil prompt validate = do
   case validate (trim line) of
     Right v -> pure v
     Left err -> do
-      putStrLn $ "⛔ " ++ err
+      putStrLn $ "[*] " ++ err
       repeatUntil prompt validate
 
 readInt :: String -> Maybe Int
@@ -68,7 +68,7 @@ validateName s
 
 printInputRules :: IO ()
 printInputRules = do
-  putStrLn "ℹ️ Input rules:"
+  putStrLn "ℹInput rules:"
   putStrLn "   • Role: only 'student' or 'teacher' (case insensitive)."
   putStrLn "   • First/Last name: latin letters, space, dash; length 1–40."
   putStrLn "   • Examples: Role=student, First name=John, Last name=Smith"

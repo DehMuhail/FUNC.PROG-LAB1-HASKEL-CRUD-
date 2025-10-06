@@ -7,7 +7,6 @@ import Database.MySQL.Simple (Connection)
 import qualified Repo.CompetitionEntryRepo as R
 import qualified Repo.CompetitionRepo as RC
 import qualified Repo.PersonRepo as RP
-import Domain.CompetitionEntry (CompetitionEntryRow)
 import Domain.CompetitionEntryView (CompetitionEntryViewRow)
 import Core.Validation
   ( hr
@@ -65,8 +64,8 @@ add conn = do
                         (validateOptionalTextLen 200)
   eres <- try (R.insertOne conn cid pid roleIn mres) :: IO (Either SomeException Int64)
   case eres of
-    Right n -> putStrLn $ "✅ Rows added: " ++ show n
-    Left  e -> putStrLn $ "⛔ Insert failed: " ++ displayException e
+    Right n -> putStrLn $ "Rows added: " ++ show n
+    Left  e -> putStrLn $ "Insert failed: " ++ displayException e
 
 upd :: Connection -> IO ()
 upd conn = do
@@ -75,7 +74,7 @@ upd conn = do
   eid <- repeatUntil "Enter entry_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn eid
   case mrow of
-    Nothing -> putStrLn "⚠️  No entry with such ID."
+    Nothing -> putStrLn "No entry with such ID."
     Just (_eid, oldCid, oldPid, oldRole, oldRes) -> do
       putStrLn $ "Current: competition_id=" ++ show oldCid
       putStrLn $ "         person_id="      ++ show oldPid
@@ -90,8 +89,8 @@ upd conn = do
                             (validateOptionalTextLen 200)
       eres <- try (R.updateOne conn eid cid pid roleIn mres) :: IO (Either SomeException Int64)
       case eres of
-        Right n -> putStrLn $ "✅ Rows updated: " ++ show n
-        Left  e -> putStrLn $ "⛔ Update failed: " ++ displayException e
+        Right n -> putStrLn $ "Rows updated: " ++ show n
+        Left  e -> putStrLn $ "Update failed: " ++ displayException e
 
 del :: Connection -> IO ()
 del conn = do
@@ -100,7 +99,7 @@ del conn = do
   eid <- repeatUntil "Enter entry_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn eid
   case mrow of
-    Nothing -> putStrLn "⚠️  No entry with such ID."
+    Nothing -> putStrLn "No entry with such ID."
     Just _ -> do
       putStrLn "Type YES to confirm deletion. Any other input = cancel."
       putStr "> "
@@ -109,8 +108,8 @@ del conn = do
         then do
           eres <- try (R.deleteById conn eid) :: IO (Either SomeException Int64)
           case eres of
-            Right n -> putStrLn $ "✅ Rows deleted: " ++ show n
-            Left  e -> putStrLn $ "⛔ Delete failed: " ++ displayException e
+            Right n -> putStrLn $ "Rows deleted: " ++ show n
+            Left  e -> putStrLn $ "Delete failed: " ++ displayException e
         else putStrLn "Cancelled."
 
 competitionEntriesScreen :: Connection -> IO ()

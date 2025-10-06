@@ -15,7 +15,7 @@ import Core.Validation
   )
 
 import Control.Exception (try, SomeException, displayException)
-import Data.Int (Int64)  -- 👈 для сигнатур try
+import Data.Int (Int64) 
 
 printRow :: SectionRow -> IO ()
 printRow (sid, name, mdesc) =
@@ -38,8 +38,8 @@ add conn = do
                        (validateOptionalTextLen 500)
   eres <- try (R.insertOne conn name mdesc) :: IO (Either SomeException Int64)
   case eres of
-    Right n -> putStrLn $ "✅ Rows added: " ++ show n
-    Left  e -> putStrLn $ "⛔ Insert failed: " ++ displayException e
+    Right n -> putStrLn $ "Rows added: " ++ show n
+    Left  e -> putStrLn $ "Insert failed: " ++ displayException e
 
 upd :: Connection -> IO ()
 upd conn = do
@@ -48,7 +48,7 @@ upd conn = do
   sid <- repeatUntil "Enter section_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn sid
   case mrow of
-    Nothing -> putStrLn "⚠️  No section with such ID."
+    Nothing -> putStrLn "No section with such ID."
     Just (_sid, oldName, oldDesc) -> do
       putStrLn $ "Current: name=" ++ oldName ++ ", description=" ++ maybe "" id oldDesc
       name <- repeatUntil ("New name (was: " ++ oldName ++ ", 1–120):") (validateTextLen 120)
@@ -56,8 +56,8 @@ upd conn = do
                            (validateOptionalTextLen 500)
       eres <- try (R.updateOne conn sid name mdesc) :: IO (Either SomeException Int64)
       case eres of
-        Right n -> putStrLn $ "✅ Rows updated: " ++ show n
-        Left  e -> putStrLn $ "⛔ Update failed: " ++ displayException e
+        Right n -> putStrLn $ "Rows updated: " ++ show n
+        Left  e -> putStrLn $ "Update failed: " ++ displayException e
 
 del :: Connection -> IO ()
 del conn = do
@@ -66,7 +66,7 @@ del conn = do
   sid <- repeatUntil "Enter section_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn sid
   case mrow of
-    Nothing    -> putStrLn "⚠️  No section with such ID."
+    Nothing    -> putStrLn "No section with such ID."
     Just row -> do
       putStrLn "About to delete:"
       printRow row
@@ -77,8 +77,8 @@ del conn = do
         then do
           eres <- try (R.deleteById conn sid) :: IO (Either SomeException Int64)
           case eres of
-            Right n -> putStrLn $ "✅ Rows deleted: " ++ show n
-            Left  e -> putStrLn $ "⛔ Delete failed: " ++ displayException e
+            Right n -> putStrLn $ "Rows deleted: " ++ show n
+            Left  e -> putStrLn $ "Delete failed: " ++ displayException e
         else putStrLn "Cancelled."
 
 sectionsScreen :: Connection -> IO ()

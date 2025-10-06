@@ -58,8 +58,8 @@ add conn = do
   st  <- repeatUntil "Enter status (active/inactive):" validateStatusActiveInactive
   eres <- try (R.insertOne conn pid sid st) :: IO (Either SomeException Int64)
   case eres of
-    Right n -> putStrLn $ "✅ Rows added: " ++ show n
-    Left  e -> putStrLn $ "⛔ Insert failed: " ++ displayException e
+    Right n -> putStrLn $ "Rows added: " ++ show n
+    Left  e -> putStrLn $ "Insert failed: " ++ displayException e
 
 upd :: Connection -> IO ()
 upd conn = do
@@ -68,7 +68,7 @@ upd conn = do
   mid <- repeatUntil "Enter membership_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn mid
   case mrow of
-    Nothing -> putStrLn "⚠️  No membership with such ID."
+    Nothing -> putStrLn "No membership with such ID."
     Just (_mid, oldPid, oldSid, oldSt) -> do
       putStrLn $ "Current: person_id=" ++ show oldPid
       putStrLn $ "         section_id=" ++ show oldSid
@@ -80,8 +80,8 @@ upd conn = do
       st  <- repeatUntil ("New status (was " ++ oldSt ++ "):") validateStatusActiveInactive
       eres <- try (R.updateOne conn mid pid sid st) :: IO (Either SomeException Int64)
       case eres of
-        Right n -> putStrLn $ "✅ Rows updated: " ++ show n
-        Left  e -> putStrLn $ "⛔ Update failed: " ++ displayException e
+        Right n -> putStrLn $ "Rows updated: " ++ show n
+        Left  e -> putStrLn $ "Update failed: " ++ displayException e
 
 del :: Connection -> IO ()
 del conn = do
@@ -90,7 +90,7 @@ del conn = do
   mid <- repeatUntil "Enter membership_id (positive integer):" readIntPositive
   mrow <- R.fetchById conn mid
   case mrow of
-    Nothing -> putStrLn "⚠️  No membership with such ID."
+    Nothing -> putStrLn "No membership with such ID."
     Just _ -> do
       putStrLn "Type YES to confirm deletion. Any other input = cancel."
       putStr "> "
@@ -99,8 +99,8 @@ del conn = do
         then do
           eres <- try (R.deleteById conn mid) :: IO (Either SomeException Int64)
           case eres of
-            Right n -> putStrLn $ "✅ Rows deleted: " ++ show n
-            Left  e -> putStrLn $ "⛔ Delete failed: " ++ displayException e
+            Right n -> putStrLn $ "Rows deleted: " ++ show n
+            Left  e -> putStrLn $ "Delete failed: " ++ displayException e
         else putStrLn "Cancelled."
 
 sectionMemberShipScreen :: Connection -> IO ()

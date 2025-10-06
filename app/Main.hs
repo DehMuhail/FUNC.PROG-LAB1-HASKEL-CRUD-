@@ -17,9 +17,9 @@ main = do
   hSetBuffering stdin  LineBuffering
   hSetBuffering stdout LineBuffering
 
-  putStrLn "🚀 Console CRUD. Trying to connect to MariaDB/MySQL (Windows)…"
+  putStrLn "Console CRUD. Trying to connect to MariaDB/MySQL (Windows)…"
   withConnected $ \conn -> do
-    putStrLn "✅ Connection established. Opening main menu."
+    putStrLn "Connection established. Opening main menu."
     mainRouter conn
-  putStrLn "ℹ️ Finished."
+  putStrLn "ℹFinished."
   printConnHints
